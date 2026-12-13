@@ -25,4 +25,43 @@ Outputs include metrics JSON, four PNG charts, contract rates CSV and fitted pip
 Random holdout is not temporal validation. Feature availability at a real prediction date is unverified. No causal retention uplift, fairness assessment, calibration or deployment readiness is claimed. Threshold 0.5 is illustrative, not optimized for business costs.
 
 ## Results
-Pending verified CI execution.
+[![CI](https://github.com/matheusmartinez776/customer-churn-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/matheusmartinez776/customer-churn-prediction/actions/workflows/ci.yml)
+
+[Verified run](https://github.com/matheusmartinez776/customer-churn-prediction/actions/runs/49047904806): all three tests passed, 7,043 rows processed (1,869 churn), 5,634 training and 1,409 test rows.
+
+| Model | Training CV ROC-AUC |
+|---|---:|
+| Dummy | 0.5000 |
+| Logistic regression | 0.8461 |
+| Random forest | 0.8446 |
+
+Logistic regression selected by training CV; the small difference does not establish statistical superiority.
+
+| Held-out metric | Value |
+|---|---:|
+| ROC-AUC | 0.8419 |
+| Average precision | 0.6334 |
+| Accuracy | 0.8055 |
+| Precision | 0.6572 |
+| Recall | 0.5588 |
+| F1 | 0.6040 |
+
+At threshold 0.5: TN 926, FP 109, FN 165, TP 209. The model misses 44.12% of observed churn cases. Tune thresholds using training-only validation and business costs, not the held-out test set.
+
+## Business insights
+
+Observed churn by contract: monthly 42.71%, annual 11.27%, two-year 2.83%. Investigate retention campaigns for monthly contracts and test incentives experimentally. These associations do not establish causality. Predicted scores are not validated calibrated probabilities.
+
+## Visualizations
+
+Static SVGs derived from verified log values:
+
+![model-comparison](docs/charts/model-comparison.svg)
+
+![test-metrics](docs/charts/test-metrics.svg)
+
+![confusion-matrix](docs/charts/confusion-matrix.svg)
+
+![contract-churn](docs/charts/contract-churn.svg)
+
+[Original seven output files](https://github.com/matheusmartinez776/customer-churn-prediction/actions/runs/49047904806/artifacts/16648032246) include ROC and precision-recall PNGs, confusion matrix and contract PNGs, metrics JSON, contract CSV and fitted model. Sign-in and retention apply. PNG existence was checked by CI, not visually inspected. Dependencies use version ranges and the dataset URL is not pinned to a commit.
