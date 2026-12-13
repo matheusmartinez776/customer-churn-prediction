@@ -1,0 +1,40 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Download IBM sample
+        run: |
+          mkdir -p data
+          curl -fL --retry 3 'https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv' -o data/telco.csv
+      - run: python train.py data/telco.csv
+      - name: Validate outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("outputs")
+          m=json.loads((p/"metrics.json").read_text())
+          assert m["rows"] == 7043
+          assert m["churn_count"] == 1869
+          assert m["train_rows"] + m["test_rows"] == m["rows"]
+          assert sum(m["test"][k] for k in ("tn","fp","fn","tp")) == m["test_rows"]
+          assert all(0 <= m["test"][k] <= 1 for k in ("roc_auc","average_precision","precision","recall","f1","accuracy"))
+          for n in ("roc","precision_recall","confusion_matrix","contract_churn"):
+              assert (p/(n+".png")).stat().st_size > 0
+          print((p/"contract_churn.csv").read_text())
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: churn-results
+          path: outputs/
