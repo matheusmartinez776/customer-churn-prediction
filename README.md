@@ -15,7 +15,10 @@ AI-assisted educational machine learning portfolio project predicting the binary
 
 ## Run
 ```sh
+mkdir -p data
+curl -fL 'https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/d5371f5d83a446ad5673cbcca3b814b926491f8a/data/Telco-Customer-Churn.csv' -o data/telco.csv
 pip install -r requirements.txt
+pip check
 python -m unittest discover -s tests -v
 python train.py data/telco.csv
 ```
@@ -64,4 +67,4 @@ Static SVGs derived from verified log values:
 
 ![contract-churn](docs/charts/contract-churn.svg)
 
-[Original seven output files](https://github.com/matheusmartinez776/customer-churn-prediction/actions/runs/49047904806/artifacts/16648032246) include ROC and precision-recall PNGs, confusion matrix and contract PNGs, metrics JSON, contract CSV and fitted model. Sign-in and retention apply. PNG existence was checked by CI, not visually inspected. Dependencies use version ranges and the dataset URL is not pinned to a commit.
+[Original seven output files](https://github.com/matheusmartinez776/customer-churn-prediction/actions/runs/49047904806/artifacts/16648032246) include ROC and precision-recall PNGs, confusion matrix and contract PNGs, metrics JSON, contract CSV and fitted model. Sign-in and retention apply. PNG existence was checked by CI, not visually inspected. The reproducibility environment pins Python 3.12.16 in CI and all 19 installed Python packages from [verified run #6](https://github.com/matheusmartinez776/customer-churn-prediction/actions/runs/49048600344). The IBM CSV is pinned to [commit d5371f5](https://github.com/IBM/telco-customer-churn-on-icp4d/tree/d5371f5d83a446ad5673cbcca3b814b926491f8a). The lock targets Linux/Python 3.12; platform-specific wheels and numerical differences may vary. Package hashes and runner image are not pinned. The original metrics above remain attributed to run #1.
